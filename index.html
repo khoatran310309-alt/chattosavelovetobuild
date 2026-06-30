@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Home — Luxury Couple Space</title>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        :root {
+            --boy-color: #3a86ff;
+            --girl-color: #ff007f;
+            --bg-app: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --radius: 20px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f6f9;
+            color: #333;
+            user-select: none;
+        }
+
+        /* --- WELCOME SCREEN --- */
+        #welcome-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg-app);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card-setup {
+            background: white;
+            padding: 35px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .card-setup h2 { font-weight: 300; letter-spacing: 2px; margin-bottom: 20px; margin-top: 0; }
+
+        .input-name {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        .gender-selection {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-gender {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #eee;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gender.active-boy { background: var(--boy-color) !important; color: white !important; border-color: var(--boy-color) !important; }
+        .btn-gender.active-girl { background: var(--girl-color) !important; color: white !important; border-color: var(--girl-color) !important; }
+
+        .btn-submit {
+            background: #111; color: white; border: none; padding: 12px 40px;
+            border-radius: 30px; font-weight: 600; cursor: pointer; width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .btn-scan-login {
+            background: #fff; color: #333; border: 2px solid #333; padding: 10px 40px;
+            border-radius: 30px; font-weight: 600; cursor: pointer; width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .web-qr-zone {
+            border-top: 1px dashed #ddd;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+        .web-qr-zone img { width: 90px; height: 90px; border: 1px solid #eee; padding: 3px; background: #fff; border-radius: 6px; }
+
+        /* --- POPUP GIỚI THIỆU CỐT TRUYỆN (STORY INTRO) --- */
+        .story-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .story-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .story-box {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .story-overlay.active .story-box { transform: scale(1); }
+        
+        .story-box .icon { font-size: 50px; margin-bottom: 15px; display: inline-block; animation: pulseHeart 1.5s infinite alternate; }
+        @keyframes pulseHeart { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+        
+        .story-box h3 { margin: 0 0 15px 0; font-size: 22px; color: #222; font-weight: 600; letter-spacing: 0.5px; }
+        .story-box p { font-size: 15px; color: #555; line-height: 1.7; text-align: justify; margin-bottom: 25px; }
+        
+        .story-btn {
+            background: linear-gradient(135deg, #111 0%, #333 100%);
+            color: white; border: none; padding: 14px 35px;
+            border-radius: 30px; font-weight: bold; font-size: 14px; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); transition: all 0.3s ease;
+        }
+        .story-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+        /* --- MAIN DASHBOARD --- */
+        #main-dashboard { display: none; padding: 20px; max-width: 1300px; margin: 0 auto; }
+        .app-header { text-align: center; margin-bottom: 20px; }
+
+        .layout-grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 25px; }
+        @media (max-width: 900px) { .layout-grid { grid-template-columns: 1fr; } }
+
+        .box-luxury { background: white; padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 25px; }
+        .box-luxury h3 { margin-top: 0; font-weight: 400; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+
+        .fund-card { background: #f8f9fa; padding: 15px; border-radius: 12px; font-size: 20px; margin-bottom: 20px; text-align: center; }
+
+        /* --- HOUSE ARCHITECTURE ZONE --- */
+        .house-container {
+            border: 2px dashed #ccc; border-radius: 15px; background: #fafafa;
+            position: relative; 
+            min-height: 460px; 
+            overflow: hidden; margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease-in-out;
+        }
+        
+        /* 1. Chung cư: Nhỏ gọn */
+        .house-style-apartment .rooms-grid { width: 90%; height: 380px; background: #eef2f7; border: 4px solid #7092be; border-radius: 12px; }
+        /* 2. Shophouse: Dọc cao */
+        .house-style-shophouse .rooms-grid { width: 85%; height: 430px; background: #fffaf0; border: 4px solid #df9a57; border-top: 18px solid #d97724; border-radius: 6px; }
+        /* 3. Biệt thự: Bo tròn mềm rộng */
+        .house-style-villa .rooms-grid { width: 96%; height: 420px; background: #f3faf0; border: 6px double #55a630; border-radius: 45px; box-shadow: 0 10px 20px rgba(85,166,48,0.15); }
+        /* 4. Penthouse: LED Neon Tím */
+        .house-style-penthouse .rooms-grid { width: 100%; height: 450px; background: #f7f3fc; border: 5px solid #9b5de5; border-radius: 24px; box-shadow: inset 0 0 30px rgba(155, 93, 229, 0.3), 0 0 25px rgba(155, 93, 229, 0.25); }
+
+        .house-title-tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.8); color: white; padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: bold; z-index: 10; letter-spacing: 1px; }
+        
+        .rooms-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 45px 1fr; 
+            grid-template-rows: 1fr 45px 1fr; 
+            gap: 0px; 
+            padding: 45px 15px 15px 15px; 
+            box-sizing: border-box; 
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        #room-living { grid-column: 1; grid-row: 3; border-right: 3px solid #b3b3b3; border-top: 3px solid #b3b3b3;}
+        #room-kitchen { grid-column: 3; grid-row: 3; border-left: 3px solid #b3b3b3; border-top: 3px solid #b3b3b3;}
+        #room-bed { grid-column: 1; grid-row: 1; border-right: 3px solid #b3b3b3; border-bottom: 3px solid #b3b3b3;}
+        #room-other { grid-column: 3; grid-row: 1; border-left: 3px solid #b3b3b3; border-bottom: 3px solid #b3b3b3;}
+
+        .room-box { background: rgba(255,255,255,0.85); position: relative; padding: 10px; overflow: hidden; box-shadow: inset 0 0 15px rgba(0,0,0,0.02); }
+        .room-name { font-size: 11px; font-weight: bold; color: #888; text-transform: uppercase; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 4px; }
+
+        .hallway {
+            grid-column: 2; grid-row: 1 / span 3; background: #e2e8f0;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            padding: 10px 0; position: relative; z-index: 1; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .planter-node { font-size: 16px; z-index: 3; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); animation: floatPlant 3s ease-in-out infinite alternate; }
+        @keyframes floatPlant { 0% { transform: translateY(0); } 100% { transform: translateY(-3px); } }
+
+        .cross-path {
+            grid-column: 1 / span 3; grid-row: 2; background: #e2e8f0; z-index: 1; position: relative;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+        }
+
+        .stairs {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            width: 32px; height: 85px; background: repeating-linear-gradient(0deg, #967259, #967259 6px, #d7ccc8 6px, #d7ccc8 12px);
+            border: 2px solid #5d4037; border-radius: 4px; z-index: 2; box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .door-h { position: absolute; width: 35px; height: 6px; background: #e67e22; border: 1px solid #d35400; border-radius: 2px; z-index: 3; }
+        .door-v { position: absolute; width: 6px; height: 35px; background: #e67e22; border: 1px solid #d35400; border-radius: 2px; z-index: 3; }
+        
+        .door-living { bottom: 0; right: 25px; } 
+        .door-kitchen { bottom: 0; left: 25px; } 
+        .door-bed { top: 0; right: 25px; } 
+        .door-other { top: 0; left: 25px; } 
+
+        .furniture-item { position: absolute; font-size: 28px; cursor: pointer; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; z-index: 5; }
+        .furniture-item.selected { outline: 2px solid var(--boy-color); border-radius: 5px; background: rgba(0,0,0,0.05); }
+        .furn-label { font-size: 9px; background: rgba(0,0,0,0.6); color: white; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+
+        .control-pad { display: flex; gap: 10px; margin-top: 10px; justify-content: center; align-items: center; background: #f0f0f0; padding: 10px; border-radius: 10px; flex-wrap: wrap; }
+        .control-btn { background: #333; color: white; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-sell-item { background: #e63946; color: white; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; }
+
+        .shop-tabs { display: flex; gap: 8px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; overflow-x: auto; white-space: nowrap; }
+        .tab-link { background: #eee; border: none; padding: 8px 14px; border-radius: 15px; cursor: pointer; font-size: 12px; flex-shrink: 0; }
+        .tab-link.active { background: #222; color: white; }
+        
+        .shop-content { display: none; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; max-height: 320px; overflow-y: auto; padding-right: 5px; }
+        .shop-content.active { display: grid; }
+
+        .market-item { border: 1px solid #eee; padding: 10px; border-radius: 12px; text-align: center; background: #fff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .market-img-preview { font-size: 40px; margin: 8px 0; background: #fdfdfd; padding: 8px; border-radius: 8px; border: 1px dashed #f0f0f0; }
+        .market-item h5 { margin: 5px 0 2px 0; font-size: 13px; color: #222; }
+        .market-item p { margin: 0 0 8px 0; font-size: 12px; color: #ffb703; font-weight: bold; }
+        .market-item button { background: #222; color: white; border: none; padding: 6px 12px; border-radius: 15px; font-size: 11px; cursor: pointer; width: 100%; font-weight: bold; }
+
+        .chat-wrapper { display: flex; flex-direction: column; height: 380px; }
+        .chat-logs { flex: 1; border: 1px solid #eee; background: #fafafa; border-radius: 12px; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .bubble { padding: 8px 14px; border-radius: 15px; max-width: 75%; font-size: 14px; word-wrap: break-word; position: relative; }
+        .bubble.me { color: white; align-self: flex-end; }
+        .bubble.partner { background: #e9e9eb; color: black; align-self: flex-start; }
+        .coin-pop { font-size: 10px; font-weight: bold; color: #ffb703; display: block; margin-top: 2px; }
+
+        .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+        .chat-input-row input { flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+        .chat-input-row button { border: none; padding: 0 20px; border-radius: 20px; color: white; background: #222; cursor: pointer; font-weight: bold; }
+
+        .sync-row { display: flex; justify-content: center; align-items: center; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px; }
+        #qr-holder img { width: 90px; height: 90px; border: 1px solid #ddd; padding: 3px; background: white; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY HIỂN THỊ CỐT TRUYỆN SAU KHI VÀO PHÒNG -->
+    <div id="story-popup" class="story-overlay">
+        <div class="story-box">
+            <div class="icon">💝</div>
+            <h3>Chào mừng bạn đến với Our Home</h3>
+            <p>
+                Trang web này được khơi nguồn cảm hứng từ hành trình của những tổ ấm mới cưới. Nơi hai tâm hồn bắt đầu tựa vào nhau, cùng gom góp từng đồng xu, từng mảnh gạch để thắp sáng giấc mơ về một ngôi nhà nhỏ của riêng mình. 
+                <br><br>
+                Thế nhưng, cuộc sống cuồng quay đôi khi khiến ta vô tình lạc mất tần số của đối phương chỉ vì quá tập trung vào công việc. Hãy để không gian này làm sợi dây liên kết, giữ lửa cho tình yêu của hai bạn. Bằng cơ chế tích xu qua mỗi dòng tin nhắn sẻ chia, hi vọng sẽ đem lại cho các bạn những khoảnh khắc thật hạnh phúc, gắn kết và ngập tràn niềm vui!
+            </p>
+            <button class="story-btn" onclick="closeStoryIntro()">Bước vào thế giới của chúng mình</button>
+        </div>
+    </div>
+
+    <div id="welcome-screen">
+        <div class="card-setup">
+            <h2>OUR HOME 🏡</h2>
+            <input type="text" id="user-name" class="input-name" placeholder="Your Name..." autocomplete="off">
+            <input type="text" id="room-id" class="input-name" placeholder="Room ID (e.g. love2026)..." autocomplete="off">
+            
+            <div class="gender-selection">
+                <button type="button" class="btn-gender" id="gender-boy" onclick="chooseGender('Boy')">Boy ♂</button>
+                <button type="button" class="btn-gender" id="gender-girl" onclick="chooseGender('Girl')">Girl ♀</button>
+            </div>
+
+            <button class="btn-submit" onclick="startApp()">START HOME SPACE</button>
+            <button class="btn-scan-login" onclick="openCam('login')">📷 SCAN TO SYNC</button>
+            
+            <div id="reader-login" style="display:none; margin-top:15px; border-radius:10px; overflow:hidden;"></div>
+
+            <div class="web-qr-zone">
+                <div id="web-qr-holder"></div>
+                <div style="font-size: 11px; color:#777; font-weight: bold; margin-top: 5px;">Scan to open website 🌐</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-dashboard">
+        <div class="app-header">
+            <h2>🏡 Our Little Paradise</h2>
+            <p>Welcome back, <span id="user-info" style="font-weight: bold;"></span></p>
+        </div>
+
+        <div class="layout-grid">
+            <div>
+                <div class="box-luxury">
+                    <div class="fund-card">✨ Joint Savings Fund: <span id="coin-txt" style="font-weight: bold; color: #ffb703;">0</span> Coins</div>
+                    
+                    <div class="house-container" id="house-viewport">
+                        <div class="house-title-tag" id="house-type-display">Estate: Unpurchased</div>
+                        
+                        <div class="rooms-grid">
+                            <div class="room-box" id="room-bed"><div class="room-name">Bedroom</div></div>
+                            <div class="room-box" id="room-other"><div class="room-name">Other Space</div></div>
+                            
+                            <div class="room-box" id="room-living"><div class="room-name">Living Room</div></div>
+                            <div class="room-box" id="room-kitchen"><div class="room-name">Kitchen</div></div>
+
+                            <div class="hallway">
+                                <div class="planter-node">🪴</div>
+                                <div class="stairs"></div>
+                                <div class="planter-node">🪴</div>
+                            </div>
+
+                            <div class="cross-path">
+                                <div class="planter-node">🪴</div>
+                                <div class="door-v door-bed"></div>
+                                <div class="door-v door-other"></div>
+                                <div class="door-v door-living"></div>
+                                <div class="door-v door-kitchen"></div>
+                                <div class="planter-node">🪴</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-pad">
+                        <span style="font-size:12px; font-weight:bold; width:100%; text-align:center; margin-bottom:5px;">Furniture Controls:</span>
+                        <button class="control-btn" onclick="moveFurniture('up')">▲</button>
+                        <button class="control-btn" onclick="moveFurniture('down')">▼</button>
+                        <button class="control-btn" onclick="moveFurniture('left')">◀</button>
+                        <button class="control-btn" onclick="moveFurniture('right')">▶</button>
+                        <button class="btn-sell-item" onclick="sellSelectedFurniture()">💰 Sell Item (50% Refund)</button>
+                    </div>
+                </div>
+
+                <div class="box-luxury">
+                    <h3>🛒 Luxury Boutique Shop</h3>
+                    <div class="shop-tabs">
+                        <button class="tab-link active" onclick="switchTab('tab-house')">Real Estate</button>
+                        <button class="tab-link" onclick="switchTab('tab-living')">Living Room</button>
+                        <button class="tab-link" onclick="switchTab('tab-bed')">Bedroom</button>
+                        <button class="tab-link" onclick="switchTab('tab-kitchen')">Kitchen</button>
+                        <button class="tab-link" onclick="switchTab('tab-other')">Other Space</button>
+                    </div>
+
+                    <div class="shop-content active" id="tab-house">
+                        <div class="market-item"><div class="market-img-preview">🏢</div><h5>Modern Apartment</h5><p>20 Coins</p><button onclick="buyHouse('Modern Apartment', 20)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🏪</div><h5>Luxury Shophouse</h5><p>50 Coins</p><button onclick="buyHouse('Luxury Shophouse', 50)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🏡</div><h5>Grand Villa</h5><p>120 Coins</p><button onclick="buyHouse('Grand Villa', 120)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🏰</div><h5>Sky High Penthouse</h5><p>200 Coins</p><button onclick="buyHouse('Sky High Penthouse', 200)">Buy</button></div>
+                    </div>
+
+                    <div class="shop-content" id="tab-living">
+                        <div class="market-item"><div class="market-img-preview">🛋️</div><h5>Velvet Sofa</h5><p>16 Coins</p><button onclick="buyFurniture('Sofa', '🛋️', 'living', 16)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">📺</div><h5>Smart TV Stand</h5><p>10 Coins</p><button onclick="buyFurniture('TV Stand', '📺', 'living', 10)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🪡</div><h5>Luxury Carpet</h5><p>6 Coins</p><button onclick="buyFurniture('Carpet', '🪡', 'living', 6)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🪟</div><h5>Silk Curtains</h5><p>8 Coins</p><button onclick="buyFurniture('Curtains', '🪟', 'living', 8)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🍃</div><h5>Air Conditioner</h5><p>22 Coins</p><button onclick="buyFurniture('AirCon', '🍃', 'living', 22)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">⛲</div><h5>Water Fountain</h5><p>14 Coins</p><button onclick="buyFurniture('Fountain', '⛲', 'living', 14)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">📻</div><h5>Gramophone</h5><p>18 Coins</p><button onclick="buyFurniture('Music Player', '📻', 'living', 18)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">👑</div><h5>Chandelier Light</h5><p>20 Coins</p><button onclick="buyFurniture('Chandelier', '👑', 'living', 20)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🐠</div><h5>Aquarium tank</h5><p>24 Coins</p><button onclick="buyFurniture('Aquarium', '🐠', 'living', 24)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🧸</div><h5>Teddy Bear</h5><p>4 Coins</p><button onclick="buyFurniture('Teddy Bear', '🧸', 'living', 4)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🏺</div><h5>Flower Vase</h5><p>6 Coins</p><button onclick="buyFurniture('Vase', '🏺', 'living', 6)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🕰️</div><h5>Floor Clock</h5><p>12 Coins</p><button onclick="buyFurniture('Grand Clock', '🕰️', 'living', 12)">Buy</button></div>
+                    </div>
+
+                    <div class="shop-content" id="tab-bed">
+                        <div class="market-item"><div class="market-img-preview">🛏️</div><h5>Royal Bed</h5><p>26 Coins</p><button onclick="buyFurniture('Bed', '🛏️', 'bed', 26)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">👔</div><h5>Grand Wardrobe</h5><p>18 Coins</p><button onclick="buyFurniture('Wardrobe', '👔', 'bed', 18)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🪞</div><h5>Vanity Table</h5><p>12 Coins</p><button onclick="buyFurniture('Vanity', '🪞', 'bed', 12)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">💡</div><h5>Ambient Light</h5><p>4 Coins</p><button onclick="buyFurniture('Light', '💡', 'bed', 4)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🗄️</div><h5>Nightstand Drawer</h5><p>8 Coins</p><button onclick="buyFurniture('Nightstand', '🗄️', 'bed', 8)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">☁️</div><h5>Fluffy Pillow</h5><p>2 Coins</p><button onclick="buyFurniture('Pillow', '☁️', 'bed', 2)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">💄</div><h5>Makeup Desk Mirror</h5><p>10 Coins</p><button onclick="buyFurniture('Mirror', '💄', 'bed', 10)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">💨</div><h5>Humidifier Device</h5><p>14 Coins</p><button onclick="buyFurniture('Humidifier', '💨', 'bed', 14)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🔮</div><h5>Dreamcatcher Wall</h5><p>6 Coins</p><button onclick="buyFurniture('Dreamcatcher', '🔮', 'bed', 6)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🩴</div><h5>Slippers Rug</h5><p>2 Coins</p><button onclick="buyFurniture('Slippers', '🩴', 'bed', 2)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🕯️</div><h5>Aroma Candle</h5><p>4 Coins</p><button onclick="buyFurniture('Candle', '🕯️', 'bed', 4)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🧳</div><h5>Luxury Safe</h5><p>30 Coins</p><button onclick="buyFurniture('Safe Box', '🧳', 'bed', 30)">Buy</button></div>
+                    </div>
+
+                    <div class="shop-content" id="tab-kitchen">
+                        <div class="market-item"><div class="market-img-preview">🍳</div><h5>Marble Cabinet</h5><p>30 Coins</p><button onclick="buyFurniture('Cabinet', '🍳', 'kitchen', 30)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">📟</div><h5>Smart Fridge</h5><p>40 Coins</p><button onclick="buyFurniture('Fridge', '📟', 'kitchen', 40)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🍽️</div><h5>Dining Table Set</h5><p>20 Coins</p><button onclick="buyFurniture('Dining Set', '🍽️', 'kitchen', 20)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🗑️</div><h5>Sensor Trash Can</h5><p>8 Coins</p><button onclick="buyFurniture('Smart Bin', '🗑️', 'kitchen', 8)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎛️</div><h5>Microwave Oven</h5><p>16 Coins</p><button onclick="buyFurniture('Microwave', '🎛️', 'kitchen', 16)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">☕</div><h5>Coffee Maker</h5><p>12 Coins</p><button onclick="buyFurniture('Coffee Machine', '☕', 'kitchen', 12)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🍾</div><h5>Wine Rack Stand</h5><p>18 Coins</p><button onclick="buyFurniture('Wine Rack', '🍾', 'kitchen', 18)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🍞</div><h5>Toaster Machine</h5><p>6 Coins</p><button onclick="buyFurniture('Toaster', '🍞', 'kitchen', 6)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🧼</div><h5>Dishwasher Unit</h5><p>22 Coins</p><button onclick="buyFurniture('Dishwasher', '🧼', 'kitchen', 22)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🌶️</div><h5>Spice Rack Shelf</h5><p>4 Coins</p><button onclick="buyFurniture('Spices', '🌶️', 'kitchen', 4)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🚰</div><h5>Water Purifier</h5><p>14 Coins</p><button onclick="buyFurniture('Purifier', '🚰', 'kitchen', 14)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🥤</div><h5>Blender Machine</h5><p>8 Coins</p><button onclick="buyFurniture('Blender', '🥤', 'kitchen', 8)">Buy</button></div>
+                    </div>
+
+                    <div class="shop-content" id="tab-other">
+                        <div class="market-item"><div class="market-img-preview">📚</div><h5>Luxury Bookcase</h5><p>16 Coins</p><button onclick="buyFurniture('Bookcase', '📚', 'other', 16)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎮</div><h5>PS5 Gaming Pod</h5><p>30 Coins</p><button onclick="buyFurniture('PS5 Desk', '🎮', 'other', 30)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">📹</div><h5>Movie Projector</h5><p>24 Coins</p><button onclick="buyFurniture('Projector', '📹', 'other', 24)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">💺</div><h5>Massage Chair</h5><p>28 Coins</p><button onclick="buyFurniture('Massage Pro', '💺', 'other', 28)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎱</div><h5>Billiard Table</h5><p>32 Coins</p><button onclick="buyFurniture('Billiards', '🎱', 'other', 32)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎸</div><h5>Guitar Setup</h5><p>12 Coins</p><button onclick="buyFurniture('Guitar', '🎸', 'other', 12)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🏃</div><h5>Treadmill Runner</h5><p>20 Coins</p><button onclick="buyFurniture('Treadmill', '🏃', 'other', 20)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">💻</div><h5>Working Table</h5><p>14 Coins</p><button onclick="buyFurniture('Workstation', '💻', 'other', 14)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎹</div><h5>Piano Grand</h5><p>50 Coins</p><button onclick="buyFurniture('Piano', '🎹', 'other', 50)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎲</div><h5>Boardgame Kit</h5><p>6 Coins</p><button onclick="buyFurniture('Boardgame', '🎲', 'other', 6)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🔭</div><h5>Telescope Sky</h5><p>18 Coins</p><button onclick="buyFurniture('Telescope', '🔭', 'other', 18)">Buy</button></div>
+                        <div class="market-item"><div class="market-img-preview">🎯</div><h5>Dart Target Board</h5><p>8 Coins</p><button onclick="buyFurniture('Dartboard', '🎯', 'other', 8)">Buy</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box-luxury">
+                <h3>💬 Private Line</h3>
+                <div class="chat-wrapper">
+                    <div class="chat-logs" id="chat-box"></div>
+                    <div class="chat-input-row">
+                        <input type="text" id="msg-input" placeholder="Type a love note..." onkeypress="checkEnter(event)">
+                        <button id="send-btn" onclick="sendMsg()">Send</button>
+                    </div>
+                </div>
+
+                <div class="sync-row">
+                    <div style="text-align: center;">
+                        <div id="qr-holder"></div>
+                        <span style="font-size: 11px; color:#666; font-weight: bold; margin-top: 5px; display:block;">Room QR Invite</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let myGender = "", myName = "", roomID = "", totalCoins = 0;
+        let qrScanner = null, selectedFurnitureKey = null, currentHouseType = "";
+        const dbUrl = "https://our-home-ccfa8-default-rtdb.firebaseio.com";
+
+        const housePrices = {
+            "Modern Apartment": 20,
+            "Luxury Shophouse": 50,
+            "Grand Villa": 120,
+            "Sky High Penthouse": 200
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentUrl = window.location.href;
+            document.getElementById('web-qr-holder').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=90&data=${encodeURIComponent(currentUrl)}" alt="Web QR">`;
+        });
+
+        function chooseGender(gender) {
+            myGender = gender;
+            document.getElementById('gender-boy').className = "btn-gender";
+            document.getElementById('gender-girl').className = "btn-gender";
+            if (gender === 'Boy') document.getElementById('gender-boy').classList.add('active-boy');
+            if (gender === 'Girl') document.getElementById('gender-girl').classList.add('active-girl');
+        }
+
+        // CHỨC NĂNG KIỂM TRA TRÙNG TÊN TRÊN TOÀN BỘ HỆ THỐNG PHÒNG
+        function startApp() {
+            myName = document.getElementById('user-name').value.trim();
+            roomID = document.getElementById('room-id').value.trim().toLowerCase();
+            if (!myName || !roomID || !myGender) { alert("Please complete all setup information!"); return; }
+
+            // Bước 1: Quét toàn bộ gốc node "rooms" để check xem có ai dùng tên này ở phòng khác chưa
+            fetch(`${dbUrl}/rooms.json`)
+            .then(res => res.json())
+            .then(allRooms => {
+                if (allRooms) {
+                    for (let id in allRooms) {
+                        // Bỏ qua không check chính phòng hiện tại đang muốn vào (vì trong cùng phòng vợ/chồng khớp tên cũ vẫn được)
+                        if (id === roomID) continue; 
+
+                        const rData = allRooms[id];
+                        if (rData && rData.users) {
+                            const boyNameInOtherRoom = rData.users.boyUser;
+                            const girlNameInOtherRoom = rData.users.girlUser;
+
+                            if (boyNameInOtherRoom === myName || girlNameInOtherRoom === myName) {
+                                alert("This username is already taken in another room! Please choose a unique name.");
+                                return; // Chặn hoàn toàn không cho đăng nhập
+                            }
+                        }
+                    }
+                }
+
+                // Bước 2: Nếu không trùng trên hệ thống, tiến hành check slot trong phòng hiện tại như bình thường
+                checkSlotInCurrentRoom();
+            });
+        }
+
+        function checkSlotInCurrentRoom() {
+            fetch(`${dbUrl}/rooms/${roomID}/users.json`)
+            .then(res => res.json())
+            .then(usersData => {
+                if(usersData) {
+                    const slotKey = (myGender === 'Boy') ? 'boyUser' : 'girlUser';
+                    const existingUserInSlot = usersData[slotKey];
+
+                    if(existingUserInSlot) {
+                        if(existingUserInSlot !== myName) {
+                            alert("This home is occupied!");
+                            return;
+                        }
+                    } else {
+                        fetch(`${dbUrl}/rooms/${roomID}/users/${slotKey}.json`, { method: 'PUT', body: JSON.stringify(myName) });
+                    }
+                } else {
+                    const slotKey = (myGender === 'Boy') ? 'boyUser' : 'girlUser';
+                    let initialUsers = {};
+                    initialUsers[slotKey] = myName;
+                    fetch(`${dbUrl}/rooms/${roomID}/users.json`, { method: 'PUT', body: JSON.stringify(initialUsers) });
+                }
+
+                showStoryPopup(); // Kích hoạt popup cốt truyện lên trước
+            });
+        }
+
+        // HIỂN THỊ POPUP CỐT TRUYỆN GIỮA MÀN HÌNH
+        function showStoryPopup() {
+            document.getElementById('story-popup').classList.add('active');
+        }
+
+        // ĐÓNG POPUP CỐT TRUYỆN ĐỂ CHÍNH THỨC VÀO GAME
+        function closeStoryIntro() {
+            document.getElementById('story-popup').classList.remove('active');
+            proceedToDashboard();
+        }
+
+        function proceedToDashboard() {
+            document.getElementById('user-info').innerText = `${myName} (${myGender}) — Room: ${roomID}`;
+            document.getElementById('send-btn').style.background = (myGender === 'Girl') ? 'var(--girl-color)' : 'var(--boy-color)';
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('main-dashboard').style.display = 'block';
+
+            document.getElementById('qr-holder').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=90&data=${encodeURIComponent(roomID)}" alt="QR">`;
+
+            initFirebaseSync();
+        }
+
+        function initFirebaseSync() {
+            setInterval(() => {
+                fetch(`${dbUrl}/rooms/${roomID}.json`)
+                .then(res => res.json())
+                .then(data => {
+                    if(!data) return;
+
+                    if(data.coins !== undefined) {
+                        totalCoins = data.coins;
+                        document.getElementById('coin-txt').innerText = totalCoins;
+                    }
+
+                    if(data.houseType) {
+                        currentHouseType = data.houseType;
+                        document.getElementById('house-type-display').innerText = `Architecture: ${data.houseType}`;
+                        
+                        const viewport = document.getElementById('house-viewport');
+                        viewport.className = "house-container"; 
+                        if(data.houseType === 'Modern Apartment') viewport.classList.add('house-style-apartment');
+                        if(data.houseType === 'Luxury Shophouse') viewport.classList.add('house-style-shophouse');
+                        if(data.houseType === 'Grand Villa') viewport.classList.add('house-style-villa');
+                        if(data.houseType === 'Sky High Penthouse') viewport.classList.add('house-style-penthouse');
+                    }
+
+                    if(data.messages) {
+                        const chatBox = document.getElementById('chat-box');
+                        chatBox.innerHTML = "";
+                        Object.values(data.messages).forEach(msg => {
+                            const bubble = document.createElement('div');
+                            bubble.classList.add('bubble');
+                            if(msg.sender === myName) {
+                                bubble.classList.add('me');
+                                bubble.style.background = (msg.gender === 'Girl') ? 'var(--girl-color)' : 'var(--boy-color)';
+                            } else {
+                                bubble.classList.add('partner');
+                            }
+                            bubble.innerHTML = `${msg.sender}: ${msg.text} <span class="coin-pop">+${msg.reward} coins</span>`;
+                            chatBox.appendChild(bubble);
+                        });
+                        chatBox.scrollTop = chatBox.scrollHeight;
+                    }
+
+                    if(data.furniture) {
+                        const activeKeyBefore = selectedFurnitureKey;
+                        document.querySelectorAll('.furniture-item').forEach(el => el.remove());
+                        
+                        Object.entries(data.furniture).forEach(([key, value]) => {
+                            const pBox = document.getElementById(`room-${value.room}`);
+                            if(pBox) {
+                                const fEl = document.createElement('div');
+                                fEl.className = 'furniture-item';
+                                if(activeKeyBefore === key) fEl.classList.add('selected');
+                                fEl.style.top = (value.top || 40) + 'px';
+                                fEl.style.left = (value.left || 40) + 'px';
+                                fEl.innerHTML = `<span>${value.icon}</span><span class="furn-label">${value.name}</span>`;
+                                
+                                fEl.onclick = (e) => {
+                                    e.stopPropagation();
+                                    document.querySelectorAll('.furniture-item').forEach(el => el.classList.remove('selected'));
+                                    fEl.classList.add('selected');
+                                    selectedFurnitureKey = key;
+                                };
+                                pBox.appendChild(fEl);
+                            }
+                        });
+                    } else {
+                        document.querySelectorAll('.furniture-item').forEach(el => el.remove());
+                    }
+                });
+            }, 1500);
+        }
+
+        function sendMsg() {
+            const input = document.getElementById('msg-input');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            const wordCount = txt.split(/\s+/).filter(word => word.length > 0).length;
+
+            fetch(`${dbUrl}/rooms/${roomID}/messages.json`, {
+                method: 'POST',
+                body: JSON.stringify({ sender: myName, gender: myGender, text: txt, reward: wordCount })
+            });
+
+            fetch(`${dbUrl}/rooms/${roomID}/coins.json`, {
+                method: 'PUT',
+                body: JSON.stringify(totalCoins + wordCount)
+            });
+
+            input.value = "";
+        }
+
+        function checkEnter(e) { if (e.key === 'Enter') sendMsg(); }
+
+        function buyHouse(type, price) {
+            let finalFund = totalCoins;
+            let refundMessage = "";
+
+            if (currentHouseType && housePrices[currentHouseType]) {
+                if (currentHouseType === type) {
+                    alert("You already owned this estate architecture!");
+                    return;
+                }
+                const oldPrice = housePrices[currentHouseType];
+                const refundValue = Math.floor(oldPrice / 2);
+                finalFund += refundValue;
+                refundMessage = `\n(Old house ${currentHouseType} sold. Refunded +${refundValue} coins!)`;
+            }
+
+            if(finalFund < price) { 
+                alert("Not enough joint savings fund, even after old house trade-in refund calculation!"); 
+                return; 
+            }
+
+            const computedCoins = finalFund - price;
+
+            if(confirm(`Do you want to change architecture to ${type} for ${price} coins? ${refundMessage}`)) {
+                fetch(`${dbUrl}/rooms/${roomID}/coins.json`, { method: 'PUT', body: JSON.stringify(computedCoins) });
+                fetch(`${dbUrl}/rooms/${roomID}/houseType.json`, { method: 'PUT', body: JSON.stringify(type) })
+                .then(() => {
+                    alert(`Congratulations! Welcome to your new ${type}! 🎉`);
+                });
+            }
+        }
+
+        function buyFurniture(name, icon, room, price) {
+            if(totalCoins < price) { alert("Not enough joint savings fund!"); return; }
+            fetch(`${dbUrl}/rooms/${roomID}/coins.json`, { method: 'PUT', body: JSON.stringify(totalCoins - price) });
+            
+            fetch(`${dbUrl}/rooms/${roomID}/furniture.json`, {
+                method: 'POST',
+                body: JSON.stringify({ name: name, icon: icon, room: room, top: 40, left: 40, price: price })
+            });
+        }
+
+        function sellSelectedFurniture() {
+            if(!selectedFurnitureKey) { alert("Click to select an item inside the house first!"); return; }
+            
+            if(confirm("Do you want to sell this furniture for a 50% coin refund?")) {
+                fetch(`${dbUrl}/rooms/${roomID}/furniture/${selectedFurnitureKey}.json`)
+                .then(res => res.json())
+                .then(item => {
+                    if(!item) return;
+                    const purchasePrice = item.price || 10; 
+                    const refundValue = Math.floor(purchasePrice / 2);
+
+                    fetch(`${dbUrl}/rooms/${roomID}/coins.json`, { method: 'PUT', body: JSON.stringify(totalCoins + refundValue) });
+                    
+                    fetch(`${dbUrl}/rooms/${roomID}/furniture/${selectedFurnitureKey}.json`, { method: 'DELETE' })
+                    .then(() => {
+                        selectedFurnitureKey = null;
+                        alert(`Sold successfully! Received +${refundValue} coins.`);
+                    });
+                });
+            }
+        }
+
+        function moveFurniture(dir) {
+            if(!selectedFurnitureKey) { alert("Click to select an interior item first!"); return; }
+            
+            fetch(`${dbUrl}/rooms/${roomID}/furniture/${selectedFurnitureKey}.json`)
+            .then(res => res.json())
+            .then(data => {
+                if(!data) return;
+                let currentTop = data.top || 40;
+                let currentLeft = data.left || 40;
+
+                if(dir === 'up') currentTop -= 8;
+                if(dir === 'down') currentTop += 8;
+                if(dir === 'left') currentLeft -= 8;
+                if(dir === 'right') currentLeft += 8;
+
+                if(currentTop < 0) currentTop = 0;
+                if(currentLeft < 0) currentLeft = 0;
+
+                fetch(`${dbUrl}/rooms/${roomID}/furniture/${selectedFurnitureKey}/top.json`, { method: 'PUT', body: JSON.stringify(currentTop) });
+                fetch(`${dbUrl}/rooms/${roomID}/furniture/${selectedFurnitureKey}/left.json`, { method: 'PUT', body: JSON.stringify(currentLeft) });
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.shop-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-link').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (event && event.currentTarget) event.currentTarget.classList.add('active');
+        }
+
+        function openCam(mode) {
+            const targetDivId = (mode === 'login') ? 'reader-login' : '';
+            if(!targetDivId) return;
+            const readerDiv = document.getElementById(targetDivId);
+            
+            if (readerDiv.style.display === 'block') {
+                readerDiv.style.display = 'none';
+                if (qrScanner) qrScanner.clear();
+            } else {
+                readerDiv.style.display = 'block';
+                qrScanner = new Html5QrcodeScanner(targetDivId, { fps: 10, qrbox: 150 });
+                qrScanner.render((text) => {
+                    document.getElementById('room-id').value = text;
+                    alert(`Room Sync Successful! Room ID: ${text}. Choose your name and gender to enter.`);
+                    readerDiv.style.display = 'none';
+                    qrScanner.clear();
+                });
+            }
+        }
+    </script>
+</body>
+</html>
